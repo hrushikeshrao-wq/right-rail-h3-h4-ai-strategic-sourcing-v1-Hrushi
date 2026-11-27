@@ -1,14 +1,33 @@
-# Shareable links — right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi
+# Shareable links
 
-These links belong to this experiment branch only. They are separate from the official `main` prototype.
+Each prototype below has its own site. Updating one does not replace the other.
 
-## Prototype for stakeholders
+## right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi
+
+These links belong to the v2 branch only.
+
+### Prototype for stakeholders
+
+https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/
+
+Published from the v2 prototype repo when `main` is updated. GitHub Pages builds can take a minute after a push.
+
+### Source
+
+- This branch: https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/tree/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi
+- Public prototype repo: https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi
+
+## right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi
+
+These links belong to the v1 prototype only.
+
+### Prototype for stakeholders
 
 https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/
 
-Published from the public prototype repo when `main` is updated. GitHub Pages builds can take a minute after a push.
+Published from the v1 prototype repo when `main` is updated.
 
-## Source
+### Source
 
 - Experiment branch: https://github.com/xometry/right-rail-h3-h4-ai-strategic-sourcing/tree/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi
 - Open a pull request: https://github.com/xometry/right-rail-h3-h4-ai-strategic-sourcing/pull/new/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi
