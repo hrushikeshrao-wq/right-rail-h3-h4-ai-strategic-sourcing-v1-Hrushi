@@ -30,6 +30,8 @@ type SelectSuppliersRailProps = {
   addedCount: number;
   /** Takes every recommendation off the rail at once. */
   onClearRecommended: () => void;
+  /** Takes every supplier the buyer added off the rail at once. */
+  onClearAdded: () => void;
   /** Collapse the floating panel. Omitted when the rail is not floating. */
   onCollapse?: () => void;
 };
@@ -49,6 +51,7 @@ export function SelectSuppliersRail({
   requirementPreview,
   addedCount,
   onClearRecommended,
+  onClearAdded,
   onCollapse,
 }: SelectSuppliersRailProps) {
   const [rfiCollapsed, setRfiCollapsed] = useState(false);
@@ -149,6 +152,9 @@ export function SelectSuppliersRail({
           {addedCount > 0 && (
             <li className="rail-group-title">
               <h5 className="mar-0">Added by you</h5>
+              <button type="button" className="rail-sub rail-group-action" onClick={onClearAdded}>
+                Clear
+              </button>
             </li>
           )}
           {suppliers.slice(0, addedCount).map(chip)}

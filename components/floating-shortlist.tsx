@@ -21,6 +21,7 @@ export function FloatingShortlist() {
     requirements,
     removeFromRail,
     clearRecommended,
+    clearAdded,
     revealSupplier,
   } = useSourcing();
   const [expanded, setExpanded] = useState(false);
@@ -74,6 +75,7 @@ export function FloatingShortlist() {
               requirementPreview={requirements}
               addedCount={addedCount}
               onClearRecommended={clearRecommended}
+              onClearAdded={clearAdded}
               onCollapse={() => setExpanded(false)}
             />
           </div>
