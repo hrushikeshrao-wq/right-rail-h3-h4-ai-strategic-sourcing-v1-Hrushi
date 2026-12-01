@@ -1084,8 +1084,38 @@
 
 .rfi-dialog[data-modal-option="5"] .rfi-recommend .rfi-reqs {
   align-self: stretch;
-  margin: 4px 0 0;
+  margin: 0 0 4px;
+  padding: 0;
   text-align: left;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-reqs-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rfi-muted);
+  font-size: var(--l-font-size-smallest);
+  font-weight: var(--l-font-weight-semibold);
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-reqs-toggle svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  transition: transform 0.12s ease-in;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-reqs-toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
 }
 
 .rfi-dialog[data-modal-option="5"] .rfi-recommend-rule {

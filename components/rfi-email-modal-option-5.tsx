@@ -213,6 +213,7 @@ export function RfiEmailModalOption5({
   const [recipients, setRecipients] = useState(recipientSeed ?? RECIPIENTS);
   const [reachOut, setReachOut] = useState(true);
   const [confidenceOpen, setConfidenceOpen] = useState(false);
+  const [requirementsOpen, setRequirementsOpen] = useState(true);
   const [verified, setVerified] = useState(false);
   const [message, setMessage] = useState("");
   const [replyBy, setReplyBy] = useState(twoDaysAheadValue);
@@ -240,6 +241,7 @@ export function RfiEmailModalOption5({
       setConsentError(false);
       setMessageError(false);
       setConfidenceOpen(false);
+      setRequirementsOpen(true);
     }
   }
   const supplierCount = recipients.length;
@@ -483,18 +485,33 @@ export function RfiEmailModalOption5({
           <button type="button" className="rfi-close" aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </button>
-          <div className="rfi-reqs">
-            <p className="rfi-reqs-label">{requirements.length} requirements attached to your request</p>
-            <RequirementPills
-              requirements={requirements}
-              onRemove={(requirement) =>
-                setRequirements((current) => current.filter((item) => item !== requirement))
-              }
-            />
-          </div>
-          <hr className="rfi-recommend-rule" />
           <h3>Recommended suppliers</h3>
           <p className="rfi-side-lead">More suppliers who match the requirements on this request.</p>
+          <div className="rfi-reqs">
+            <button
+              type="button"
+              className="rfi-reqs-toggle"
+              aria-expanded={requirementsOpen}
+              aria-controls="rfi-attached-requirements"
+              onClick={() => setRequirementsOpen((current) => !current)}
+            >
+              <span>
+                {requirements.length} requirement{requirements.length === 1 ? "" : "s"} attached
+              </span>
+              <ChevronIcon />
+            </button>
+            {requirementsOpen ? (
+              <div id="rfi-attached-requirements">
+                <RequirementPills
+                  requirements={requirements}
+                  onRemove={(requirement) =>
+                    setRequirements((current) => current.filter((item) => item !== requirement))
+                  }
+                />
+              </div>
+            ) : null}
+          </div>
+          <hr className="rfi-recommend-rule" />
           <RecommendedSuppliers
             requirements={requirements}
             recipients={recipients}
@@ -658,6 +675,21 @@ function ConfidenceDetails() {
       </RfiAssuranceRail>
       <img className="rfi-wordmark" src={`${BASE_PATH}/logos/thomas-logo.svg`} alt="Thomas" />
     </>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M4 6.5 8 10l4-3.5"
+      />
+    </svg>
   );
 }
 
