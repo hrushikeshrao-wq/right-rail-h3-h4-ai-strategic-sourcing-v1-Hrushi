@@ -1,19 +1,19 @@
 # Shareable links
 
-These links belong to `right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi`. The v1 preview stays on its own site.
+These links belong to `right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi`. The v1 and v2 previews stay on their own sites.
 
 | | |
 | --- | --- |
-| **Prototype for stakeholders** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/ |
-| **Company profile** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/supplier/principal-manufacturing-corporation/ |
-| **Supplier email** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/supplier-email/ |
-| **Supplier email reminder** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/supplier-email/reminder/ |
-| **Supplier email final notice** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/supplier-email/final-notice/ |
-| **Lead** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/lead/ |
-| **Buyer decline** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/buyer-email/ |
-| **Buyer decline with matches** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/buyer-email-matches/ |
-| **This branch** | https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/tree/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi |
-| **Prototype repo** | https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi |
+| **Prototype for stakeholders** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/ |
+| **Company profile** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/supplier/principal-manufacturing-corporation/ |
+| **Supplier email** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/supplier-email/ |
+| **Supplier email reminder** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/supplier-email/reminder/ |
+| **Supplier email final notice** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/supplier-email/final-notice/ |
+| **Lead** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/lead/ |
+| **Buyer decline** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/buyer-email/ |
+| **Buyer decline with matches** | https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi/buyer-email-matches/ |
+| **This branch** | https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/tree/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi |
+| **Prototype repo** | https://github.com/hrushikeshrao-wq/right-rail-h3-h4-ai-strategic-sourcing-v3-Hrushi |
 | **Local preview** | http://127.0.0.1:9999/ |
 | **Local company profile** | http://127.0.0.1:9999/supplier/principal-manufacturing-corporation/ |
 | **Local supplier email** | http://127.0.0.1:9999/supplier-email/ |
@@ -25,7 +25,10 @@ These links belong to `right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi`. The v1
 
 Start the local preview with `pnpm exec next dev --port 9999 --hostname 0.0.0.0`.
 
-The v1 prototype remains separate: https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/
+Earlier prototypes stay on their own sites:
+
+- v2: https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v2-Hrushi/
+- v1: https://hrushikeshrao-wq.github.io/right-rail-h3-h4-ai-strategic-sourcing-v1-Hrushi/
 
 The same list is kept in [SHAREABLE-LINKS.md](./SHAREABLE-LINKS.md).
 
