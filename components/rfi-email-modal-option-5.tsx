@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/base-path";
+import { rankSuppliers } from "@/lib/ranked-suppliers";
+import { contactableOnly, type Supplier } from "@/lib/suppliers";
 import { RfiAssuranceRail } from "@/components/rfi-assurance-rail";
 import { RfiSuccessPopup } from "@/components/rfi-success-popup";
 import { SupplierLogo } from "@/components/supplier-logo";
@@ -42,6 +44,32 @@ const MESSAGE_GUIDE =
   "Hello,\n\nDescribe the products, services or capabilities you need, quantities, materials and any questions you have.";
 
 const DEMO_SUBJECT = "Stainless Steel Progressive Die Stamped Brackets";
+
+const MORE_SUPPLIER_COUNT = 5;
+
+function requirementValue(line: string) {
+  const split = line.indexOf(":");
+  return (split === -1 ? line : line.slice(split + 1)).trim();
+}
+
+function requirementLabel(line: string) {
+  const split = line.indexOf(":");
+  return (split === -1 ? line : line.slice(0, split)).trim();
+}
+
+/** Requirement labels whose values show up in this supplier's capabilities. */
+function matchingRequirements(supplier: Supplier, requirements: string[]) {
+  const haystack = [supplier.description, supplier.name, ...supplier.capabilities, ...supplier.companyTypes]
+    .join(" ")
+    .toLowerCase();
+  return requirements
+    .filter((line) => {
+      const value = requirementValue(line).toLowerCase();
+      return value.length > 2 && haystack.includes(value);
+    })
+    .map(requirementLabel)
+    .slice(0, 2);
+}
 
 export type RfiModalRecipient = {
   id: string;
@@ -147,6 +175,10 @@ type RfiEmailModalProps = {
   requirements?: string[];
   /** Subject line. The demo subject is used when omitted. */
   subject?: string;
+  /** Extra matches for the right rail. Ranked from the buyer's requirements when omitted. */
+  suggestions?: Supplier[];
+  /** Called when the buyer adds a recommended supplier to this email. */
+  onAddSuggestion?: (supplier: Supplier) => void;
 };
 
 /**
@@ -160,11 +192,14 @@ export function RfiEmailModalOption5({
   recipients: recipientSeed,
   requirements: requirementSeed,
   subject,
+  suggestions,
+  onAddSuggestion,
 }: RfiEmailModalProps) {
   const requestSubject = subject?.trim() ? subject : DEMO_SUBJECT;
   const [requirements, setRequirements] = useState(requirementSeed ?? INITIAL_REQUIREMENTS);
   const [recipients, setRecipients] = useState(recipientSeed ?? RECIPIENTS);
   const [reachOut, setReachOut] = useState(true);
+  const [confidenceOpen, setConfidenceOpen] = useState(false);
   const [verified, setVerified] = useState(false);
   const [message, setMessage] = useState("");
   const [replyBy, setReplyBy] = useState(twoDaysAheadValue);
@@ -186,18 +221,38 @@ export function RfiEmailModalOption5({
       setFiles([]);
       setConsentError(false);
       setMessageError(false);
+      setConfidenceOpen(false);
     }
   }
   const supplierCount = recipients.length;
 
   useEffect(() => {
+    if (!open || !confidenceOpen) return;
+    function onPointer(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      const flyout = document.getElementById("rfi-confidence-flyout");
+      const info = document.querySelector(".rfi-confidence-info");
+      if (flyout?.contains(target) || info?.contains(target)) return;
+      setConfidenceOpen(false);
+    }
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [open, confidenceOpen]);
+
+  useEffect(() => {
     if (!open) return;
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape") return;
+      if (confidenceOpen) {
+        setConfidenceOpen(false);
+        return;
+      }
+      onClose();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, confidenceOpen]);
 
   if (!open) return null;
 
@@ -384,6 +439,17 @@ export function RfiEmailModalOption5({
                   <span className="rfi-switch-knob" />
                 </button>
                 <span id="rfi-confidence-toggle-label">Contact with Confidence</span>
+                <button
+                  type="button"
+                  className="rfi-confidence-info"
+                  aria-label="About Contact with Confidence"
+                  aria-expanded={confidenceOpen}
+                  aria-controls="rfi-confidence-flyout"
+                  disabled={sent}
+                  onClick={() => setConfidenceOpen((current) => !current)}
+                >
+                  <InfoIcon />
+                </button>
               </span>
             </div>
           </div>
@@ -394,63 +460,47 @@ export function RfiEmailModalOption5({
           ) : null}
         </div>
 
-        <aside className="rfi-side" aria-label="Thomas sales team">
+        <aside className="rfi-side rfi-recommend" aria-label="Recommended suppliers">
           <button type="button" className="rfi-close" aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </button>
-          <span className="rfi-rep">
-            <span className="rfi-rep-frame">
-              <img
-                className="rfi-rep-photo"
-                src={`${BASE_PATH}/rfi-modal/kevin-portrait.png`}
-                alt=""
-              />
-            </span>
-            <span className="rfi-rep-badge" aria-hidden="true">
-              <ShieldIcon />
-            </span>
-          </span>
-          <p className="rfi-rep-name">Kevin Babcock</p>
-          <p className="rfi-rep-role">Thomas Sales Team</p>
-          <h3>Contact with Confidence</h3>
-          <p className="rfi-side-lead">Get a response from suppliers or our team will make it right</p>
-
-          <RfiAssuranceRail>
-            <li>
-              <span className="rfi-assure-icon" aria-hidden="true">
-                <ClockIcon />
-              </span>
-              <span>
-                <strong>Guaranteed Response</strong>
-                Get a quality response for your project within 48 hours
-              </span>
-            </li>
-            <li>
-              <span className="rfi-assure-icon" aria-hidden="true">
-                <PeopleIcon />
-              </span>
-              <span>
-                <strong>Professional Intros</strong>
-                Our team will connect you with suppliers that match your needs
-              </span>
-            </li>
-            <li>
-              <span className="rfi-assure-icon" aria-hidden="true">
-                <ShieldIcon />
-              </span>
-              <span>
-                <strong>Private &amp; Secure</strong>
-                We never share your information with suppliers without your consent.
-              </span>
-            </li>
-          </RfiAssuranceRail>
-
-          <img
-            className="rfi-wordmark"
-            src={`${BASE_PATH}/logos/thomas-logo.svg`}
-            alt="Thomas"
+          <h3>Recommended suppliers</h3>
+          <p className="rfi-side-lead">More suppliers who match the requirements on this request.</p>
+          <RecommendedSuppliers
+            requirements={requirements}
+            recipients={recipients}
+            suggestions={suggestions}
+            disabled={sent}
+            onAdd={(supplier) => {
+              setRecipients((current) =>
+                current.some((item) => item.id === supplier.id)
+                  ? current
+                  : [...current, { id: supplier.id, name: supplier.name }],
+              );
+              onAddSuggestion?.(supplier);
+            }}
           />
         </aside>
+        {confidenceOpen ? (
+          <>
+            <div
+              className="rfi-confidence-flyout"
+              id="rfi-confidence-flyout"
+              role="dialog"
+              aria-label="Contact with Confidence"
+            >
+              <button
+                type="button"
+                className="rfi-close"
+                aria-label="Close Contact with Confidence details"
+                onClick={() => setConfidenceOpen(false)}
+              >
+                <CloseIcon />
+              </button>
+              <ConfidenceDetails />
+            </div>
+          </>
+        ) : null}
         <div className="rfi-footer">
           <label className={`rfi-consent${consentError ? " is-invalid" : ""}`}>
             <input
@@ -473,6 +523,118 @@ export function RfiEmailModalOption5({
         </div>
       </div>
     </div>
+  );
+}
+
+function RecommendedSuppliers({
+  requirements,
+  recipients,
+  suggestions,
+  disabled,
+  onAdd,
+}: {
+  requirements: string[];
+  recipients: { id: string }[];
+  suggestions?: Supplier[];
+  disabled: boolean;
+  onAdd: (supplier: Supplier) => void;
+}) {
+  const chosen = new Set(recipients.map((recipient) => recipient.id));
+  const source =
+    suggestions ??
+    contactableOnly(rankSuppliers([], "Stamping Services")).slice(0, MORE_SUPPLIER_COUNT + chosen.size);
+  const suppliers = source.filter((supplier) => !chosen.has(supplier.id)).slice(0, MORE_SUPPLIER_COUNT);
+
+  if (suppliers.length === 0) {
+    return <p className="rfi-recommend-empty">Everyone who matches these requirements is already on this email.</p>;
+  }
+
+  return (
+    <ul className="rfi-recommend-list">
+      {suppliers.map((supplier) => {
+        const matches = matchingRequirements(supplier, requirements);
+        return (
+          <li key={supplier.id}>
+            <span className="rfi-recommend-mark" aria-hidden="true">
+              <SupplierLogo name={supplier.name} size={32} />
+            </span>
+            <span className="rfi-recommend-copy">
+              <strong>{supplier.name}</strong>
+              <span>
+                {supplier.city}, {supplier.state}
+                {matches.length > 0 ? ` · Matches ${matches.join(" & ")}` : ""}
+              </span>
+            </span>
+            <button
+              type="button"
+              aria-label={`Add ${supplier.name}`}
+              disabled={disabled}
+              onClick={() => onAdd(supplier)}
+            >
+              Add
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ConfidenceDetails() {
+  return (
+    <>
+      <span className="rfi-rep">
+        <span className="rfi-rep-frame">
+          <img className="rfi-rep-photo" src={`${BASE_PATH}/rfi-modal/kevin-portrait.png`} alt="" />
+        </span>
+        <span className="rfi-rep-badge" aria-hidden="true">
+          <ShieldIcon />
+        </span>
+      </span>
+      <p className="rfi-rep-name">Kevin Babcock</p>
+      <p className="rfi-rep-role">Thomas Sales Team</p>
+      <h3>Contact with Confidence</h3>
+      <p className="rfi-side-lead">Get a response from suppliers or our team will make it right</p>
+      <RfiAssuranceRail>
+        <li>
+          <span className="rfi-assure-icon" aria-hidden="true">
+            <ClockIcon />
+          </span>
+          <span>
+            <strong>Guaranteed Response</strong>
+            Get a quality response for your project within 48 hours
+          </span>
+        </li>
+        <li>
+          <span className="rfi-assure-icon" aria-hidden="true">
+            <PeopleIcon />
+          </span>
+          <span>
+            <strong>Professional Intros</strong>
+            Our team will connect you with suppliers that match your needs
+          </span>
+        </li>
+        <li>
+          <span className="rfi-assure-icon" aria-hidden="true">
+            <ShieldIcon />
+          </span>
+          <span>
+            <strong>Private &amp; Secure</strong>
+            We never share your information with suppliers without your consent.
+          </span>
+        </li>
+      </RfiAssuranceRail>
+      <img className="rfi-wordmark" src={`${BASE_PATH}/logos/thomas-logo.svg`} alt="Thomas" />
+    </>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path fill="currentColor" d="M7.2 7.1h1.6V12H7.2zM7.2 4.2h1.6v1.6H7.2z" />
+    </svg>
   );
 }
 

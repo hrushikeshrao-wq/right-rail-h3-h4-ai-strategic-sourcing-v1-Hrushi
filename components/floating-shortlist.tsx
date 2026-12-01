@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ContactSupplierModal } from "@/components/contact-supplier-modal";
 import { LoginScreen } from "@/components/login-screen";
 import { RegisterGate } from "@/components/register-gate";
@@ -8,6 +8,7 @@ import { RfiEmailModalOption5 } from "@/components/rfi-email-modal-option-5";
 import { SelectSuppliersRail } from "@/components/select-suppliers-rail";
 import { ShortlistModal } from "@/components/shortlist-modal";
 import { useSourcing } from "@/components/sourcing-context";
+import { rankSuppliers } from "@/lib/ranked-suppliers";
 import { contactableOnly } from "@/lib/suppliers";
 import "../app/rfi-modal/rfi-modal.css";
 
@@ -17,10 +18,13 @@ import "../app/rfi-modal/rfi-modal.css";
  */
 export function FloatingShortlist() {
   const {
+    answers,
+    query,
     railSuppliers,
     addedCount,
     draftTitle,
     requirements,
+    toggleAdd,
     removeFromRail,
     clearRecommended,
     clearAdded,
@@ -57,6 +61,12 @@ export function FloatingShortlist() {
   }, [listIds]);
 
   const contactable = contactableOnly(railSuppliers);
+  const moreSuppliers = useMemo(() => {
+    const excluded = new Set(listIds.split("\n").filter(Boolean));
+    return contactableOnly(rankSuppliers(answers, query))
+      .filter((supplier) => !excluded.has(supplier.id))
+      .slice(0, 5);
+  }, [answers, query, listIds]);
 
   const openRailRfi = () => setContactOpen(true);
 
@@ -143,6 +153,10 @@ export function FloatingShortlist() {
             : undefined
         }
         subject={draftTitle}
+        suggestions={moreSuppliers}
+        onAddSuggestion={(supplier) => {
+          if (!railSuppliers.some((item) => item.id === supplier.id)) toggleAdd(supplier);
+        }}
       />
     </>
   );
