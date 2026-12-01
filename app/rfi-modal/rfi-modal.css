@@ -1061,19 +1061,40 @@
 .rfi-dialog[data-modal-option="5"] .rfi-confidence-flyout {
   position: absolute;
   z-index: 8;
-  left: 24px;
-  bottom: 88px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: min(340px, calc(100% - 330px));
-  max-height: calc(100% - 120px);
+  max-height: min(420px, calc(100% - 96px));
   overflow: auto;
   padding: 20px 16px 16px;
   border-radius: 12px;
   background: var(--rfi-side);
   box-shadow: 0 16px 40px rgb(9 44 71 / 0.22);
   text-align: center;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-confidence-flyout::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -16px;
+  width: 48px;
+  height: 16px;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-recommend .rfi-reqs {
+  align-self: stretch;
+  margin: 4px 0 0;
+  text-align: left;
+}
+
+.rfi-dialog[data-modal-option="5"] .rfi-recommend-rule {
+  align-self: stretch;
+  width: auto;
+  height: 0;
+  margin: 12px 0 4px;
+  border: 0;
+  border-top: 1px solid var(--rfi-line);
 }
 
 .rfi-dialog[data-modal-option="5"] .rfi-confidence-flyout h3 {
@@ -1199,14 +1220,6 @@
   line-height: 1.4;
 }
 
-@media (max-width: 860px) {
-  .rfi-dialog[data-modal-option="5"] .rfi-confidence-flyout {
-    right: 16px;
-    left: 16px;
-    bottom: 168px;
-    width: auto;
-  }
-}
 
 @container (max-width: 575px) {
   .rfi-dialog[data-modal-option="5"] .rfi-confidence-divider {

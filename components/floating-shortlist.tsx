@@ -65,7 +65,7 @@ export function FloatingShortlist() {
     const excluded = new Set(listIds.split("\n").filter(Boolean));
     return contactableOnly(rankSuppliers(answers, query))
       .filter((supplier) => !excluded.has(supplier.id))
-      .slice(0, 5);
+      .slice(0, 10);
   }, [answers, query, listIds]);
 
   const openRailRfi = () => setContactOpen(true);

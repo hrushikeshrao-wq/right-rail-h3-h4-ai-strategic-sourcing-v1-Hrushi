@@ -45,7 +45,20 @@ const MESSAGE_GUIDE =
 
 const DEMO_SUBJECT = "Stainless Steel Progressive Die Stamped Brackets";
 
-const MORE_SUPPLIER_COUNT = 5;
+const MORE_SUPPLIER_COUNT = 10;
+
+function draftedRfiMessage(subject: string, requirements: string[]) {
+  const lines = requirements.map((line) => line.trim()).filter(Boolean);
+  const headline = subject.trim();
+  if (!headline && lines.length === 0) return "";
+  const blocks: string[] = [];
+  if (headline) blocks.push(headline);
+  if (lines.length > 0) {
+    if (blocks.length > 0) blocks.push("");
+    blocks.push("My requirements include...", ...lines);
+  }
+  return blocks.join("\n");
+}
 
 function requirementValue(line: string) {
   const split = line.indexOf(":");
@@ -207,8 +220,11 @@ export function RfiEmailModalOption5({
   const [sent, setSent] = useState(false);
   const [consentError, setConsentError] = useState(false);
   const [messageError, setMessageError] = useState(false);
+  const [flyoutBox, setFlyoutBox] = useState({ left: 24, bottom: 88, width: 320 });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const infoRef = useRef<HTMLButtonElement>(null);
+  const hideConfidenceTimer = useRef(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -217,7 +233,9 @@ export function RfiEmailModalOption5({
       setRequirements(requirementSeed ?? INITIAL_REQUIREMENTS);
       setSent(false);
       setVerified(false);
-      setMessage("");
+      setMessage(
+        draftedRfiMessage(requestSubject, requirementSeed ?? INITIAL_REQUIREMENTS),
+      );
       setFiles([]);
       setConsentError(false);
       setMessageError(false);
@@ -226,18 +244,25 @@ export function RfiEmailModalOption5({
   }
   const supplierCount = recipients.length;
 
-  useEffect(() => {
-    if (!open || !confidenceOpen) return;
-    function onPointer(event: MouseEvent) {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      const flyout = document.getElementById("rfi-confidence-flyout");
-      const info = document.querySelector(".rfi-confidence-info");
-      if (flyout?.contains(target) || info?.contains(target)) return;
-      setConfidenceOpen(false);
-    }
-    document.addEventListener("mousedown", onPointer);
-    return () => document.removeEventListener("mousedown", onPointer);
+  function showConfidence() {
+    window.clearTimeout(hideConfidenceTimer.current);
+    setConfidenceOpen(true);
+  }
+
+  function hideConfidence() {
+    hideConfidenceTimer.current = window.setTimeout(() => setConfidenceOpen(false), 120);
+  }
+
+  useLayoutEffect(() => {
+    if (!open || !confidenceOpen || !infoRef.current) return;
+    const dialog = infoRef.current.closest(".rfi-dialog");
+    if (!dialog) return;
+    const icon = infoRef.current.getBoundingClientRect();
+    const box = dialog.getBoundingClientRect();
+    const width = Math.min(340, Math.max(240, box.width - 32));
+    const left = Math.min(Math.max(16, icon.right - box.left - width), Math.max(16, box.width - width - 16));
+    const bottom = Math.max(16, box.bottom - icon.top + 8);
+    setFlyoutBox({ left, bottom, width });
   }, [open, confidenceOpen]);
 
   useEffect(() => {
@@ -351,7 +376,7 @@ export function RfiEmailModalOption5({
               <textarea
                 ref={messageRef}
                 value={message}
-                rows={4}
+                rows={6}
                 placeholder={MESSAGE_GUIDE}
                 aria-invalid={messageError}
                 disabled={sent}
@@ -361,16 +386,6 @@ export function RfiEmailModalOption5({
                 }}
               />
             </label>
-
-            <div className="rfi-reqs">
-              <p className="rfi-reqs-label">{requirements.length} requirements attached to your request</p>
-              <RequirementPills
-                requirements={requirements}
-                onRemove={(requirement) =>
-                  setRequirements((current) => current.filter((item) => item !== requirement))
-                }
-              />
-            </div>
 
             {files.length > 0 ? (
               <div className="rfi-files">
@@ -440,13 +455,17 @@ export function RfiEmailModalOption5({
                 </button>
                 <span id="rfi-confidence-toggle-label">Contact with Confidence</span>
                 <button
+                  ref={infoRef}
                   type="button"
                   className="rfi-confidence-info"
                   aria-label="About Contact with Confidence"
                   aria-expanded={confidenceOpen}
                   aria-controls="rfi-confidence-flyout"
                   disabled={sent}
-                  onClick={() => setConfidenceOpen((current) => !current)}
+                  onMouseEnter={showConfidence}
+                  onMouseLeave={hideConfidence}
+                  onFocus={showConfidence}
+                  onBlur={hideConfidence}
                 >
                   <InfoIcon />
                 </button>
@@ -464,6 +483,16 @@ export function RfiEmailModalOption5({
           <button type="button" className="rfi-close" aria-label="Close" onClick={onClose}>
             <CloseIcon />
           </button>
+          <div className="rfi-reqs">
+            <p className="rfi-reqs-label">{requirements.length} requirements attached to your request</p>
+            <RequirementPills
+              requirements={requirements}
+              onRemove={(requirement) =>
+                setRequirements((current) => current.filter((item) => item !== requirement))
+              }
+            />
+          </div>
+          <hr className="rfi-recommend-rule" />
           <h3>Recommended suppliers</h3>
           <p className="rfi-side-lead">More suppliers who match the requirements on this request.</p>
           <RecommendedSuppliers
@@ -488,6 +517,9 @@ export function RfiEmailModalOption5({
               id="rfi-confidence-flyout"
               role="dialog"
               aria-label="Contact with Confidence"
+              style={{ left: flyoutBox.left, bottom: flyoutBox.bottom, width: flyoutBox.width }}
+              onMouseEnter={showConfidence}
+              onMouseLeave={hideConfidence}
             >
               <button
                 type="button"
