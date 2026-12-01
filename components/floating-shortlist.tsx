@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { ContactSupplierModal } from "@/components/contact-supplier-modal";
 import { LoginScreen } from "@/components/login-screen";
 import { RegisterGate } from "@/components/register-gate";
+import { RfiEmailModalOption5 } from "@/components/rfi-email-modal-option-5";
 import { SelectSuppliersRail } from "@/components/select-suppliers-rail";
 import { ShortlistModal } from "@/components/shortlist-modal";
 import { useSourcing } from "@/components/sourcing-context";
 import { contactableOnly } from "@/lib/suppliers";
+import "../app/rfi-modal/rfi-modal.css";
 
 /**
  * Collapsed call-to-action at the bottom-right. Expanding it opens the
@@ -29,6 +31,7 @@ export function FloatingShortlist() {
     null | "register" | "login" | "shortlist"
   >(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [option5Open, setOption5Open] = useState(false);
   const [alert, setAlert] = useState<null | "add" | "remove">(null);
   const [alertTick, setAlertTick] = useState(0);
   const previousIds = useRef<string | null>(null);
@@ -70,6 +73,7 @@ export function FloatingShortlist() {
               onReveal={revealSupplier}
               onAddToShortlist={() => setShortlistStage("register")}
               onSendRfi={openRailRfi}
+              onContact={() => setOption5Open(true)}
               draftTitle={draftTitle}
               requirementCount={requirements.length}
               requirementPreview={requirements}
@@ -128,6 +132,17 @@ export function FloatingShortlist() {
         open={contactOpen}
         onClose={() => setContactOpen(false)}
         requirements={requirements}
+      />
+      <RfiEmailModalOption5
+        open={option5Open}
+        onClose={() => setOption5Open(false)}
+        recipients={contactable.map((supplier) => ({ id: supplier.id, name: supplier.name }))}
+        requirements={
+          requirements.length > 0
+            ? requirements.map((line) => `${line.label}: ${line.value}`)
+            : undefined
+        }
+        subject={draftTitle}
       />
     </>
   );

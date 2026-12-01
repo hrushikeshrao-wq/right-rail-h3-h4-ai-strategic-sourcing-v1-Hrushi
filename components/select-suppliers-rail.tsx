@@ -18,6 +18,8 @@ type SelectSuppliersRailProps = {
   onReveal: (supplierId: string) => void;
   onAddToShortlist: () => void;
   onSendRfi: () => void;
+  /** Opens the option 5 contact modal for the selected suppliers. */
+  onContact: () => void;
   /** Drafted RFI headline, synthesized from the logged answers. */
   draftTitle: string;
   /** How many requirements the draft was written from. */
@@ -46,6 +48,7 @@ export function SelectSuppliersRail({
   onReveal,
   onAddToShortlist,
   onSendRfi,
+  onContact,
   draftTitle,
   requirementCount,
   requirementPreview,
@@ -218,7 +221,7 @@ export function SelectSuppliersRail({
           type="button"
           kind="primary"
           disabled={contactable.length === 0}
-          onClick={onSendRfi}
+          onClick={onContact}
         >
           Contact {contactable.length} Supplier{contactable.length === 1 ? "" : "s"}
         </button>
